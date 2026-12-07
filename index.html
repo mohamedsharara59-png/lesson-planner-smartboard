@@ -1439,6 +1439,68 @@
       target.innerHTML = renderDetailedLessonPlanHtml(plan);
     }
 
+    function renderSmartboardHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const assessment = plan.assessment || buildDefaultAssessment(plan);
+      return `
+        <div class="bg-slate-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl space-y-7">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-700 pb-5">
+            <div><p class="text-xs text-indigo-300 font-bold">${escapeHtml(plan.subject || "الدرس التفاعلي")}</p><h2 class="text-2xl sm:text-4xl font-extrabold mt-1">${escapeHtml(plan.title || "درس جديد")}</h2></div>
+            <div class="rounded-2xl bg-indigo-600/30 border border-indigo-400/30 px-4 py-3 text-xs font-bold">${escapeHtml(plan.grade || "المرحلة الدراسية")}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${elements.length ? elements.map((el, i) => `<article class="rounded-2xl bg-white/10 border border-white/10 p-5 hover:bg-white/15 transition"><div class="text-indigo-300 text-xs font-extrabold mb-2">المحور ${i + 1}</div><h3 class="text-lg font-extrabold">${escapeHtml(el.title)}</h3><p class="text-sm text-slate-300 leading-7 mt-2">${escapeHtml(el.summary || "شرح مبسط للمفهوم.")}</p></article>`).join("") : `<p class="text-slate-300">أضف مفاهيم إلى الدرس لتظهر على السبورة.</p>`}
+          </div>
+          <div class="rounded-2xl bg-amber-400/15 border border-amber-300/30 p-5"><div class="text-amber-300 text-xs font-bold mb-2">سؤال التقويم</div><p class="text-base font-extrabold">${escapeHtml(assessment.question)}</p><details class="mt-3 text-sm text-slate-300"><summary class="cursor-pointer font-bold">إظهار الإجابة النموذجية</summary><p class="mt-2 leading-7">${escapeHtml(assessment.answer)}</p></details></div>
+        </div>`;
+    }
+
+    function renderMindmapHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      return `<div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs"><div class="text-center mb-8"><div class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-4 py-2 text-xs font-extrabold">الخريطة الذهنية</div><h2 class="text-2xl font-extrabold mt-3">${escapeHtml(plan.title || "درس جديد")}</h2></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${elements.map((el, i) => `<div class="relative rounded-3xl border-2 border-emerald-200 bg-emerald-50 p-5 text-center"><div class="mx-auto w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold mb-3">${i + 1}</div><h3 class="font-extrabold text-emerald-950">${escapeHtml(el.title)}</h3><p class="text-xs text-slate-600 leading-6 mt-2">${escapeHtml(el.summary || "")}</p></div>`).join("") || `<p class="text-center text-slate-500">لا توجد مفاهيم بعد.</p>`}</div></div>`;
+    }
+
+    function renderSlidesHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const slides = [{ title: plan.title || "عنوان الدرس", body: plan.notes || "تمهيد للدرس وأهدافه التعليمية." }, ...elements.map((el) => ({ title: el.title, body: el.summary }))];
+      return `<div class="space-y-5">${slides.map((slide, i) => `<article class="min-h-[220px] rounded-3xl p-7 sm:p-10 bg-gradient-to-br ${i % 2 ? "from-indigo-700 to-slate-900" : "from-emerald-600 to-teal-900"} text-white shadow-lg"><div class="text-xs font-bold text-white/70 mb-4">الشريحة ${i + 1}</div><h2 class="text-2xl sm:text-4xl font-extrabold">${escapeHtml(slide.title)}</h2><p class="max-w-3xl text-sm sm:text-base leading-8 text-white/85 mt-5">${escapeHtml(slide.body || "شرح مختصر للمحور.")}</p></article>`).join("")}</div>`;
+    }
+
+    function renderVideoSummaryHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      return `<div class="rounded-3xl bg-slate-900 text-white p-7 sm:p-10"><div class="flex items-center gap-3 mb-6"><span class="text-3xl">🎬</span><div><h2 class="text-2xl font-extrabold">ملخص مرئي: ${escapeHtml(plan.title || "الدرس")}</h2><p class="text-sm text-slate-300 mt-1">سيناريو مختصر جاهز للعرض أمام الطلاب</p></div></div><ol class="space-y-4">${elements.map((el, i) => `<li class="flex gap-4"><span class="w-8 h-8 shrink-0 rounded-full bg-indigo-500 flex items-center justify-center font-extrabold">${i + 1}</span><div><h3 class="font-extrabold">${escapeHtml(el.title)}</h3><p class="text-sm text-slate-300 leading-7">${escapeHtml(el.summary || "")}</p></div></li>`).join("")}</ol></div>`;
+    }
+
+    function startConceptGame(index) {
+      state.gameIndex = index;
+      state.gameAnswered = true;
+      renderActiveShowcaseTab();
+    }
+
+    function renderGamesHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const current = elements[state.gameIndex] || elements[0];
+      return `<div class="rounded-3xl border border-violet-200 bg-violet-50 p-6 sm:p-10"><div class="flex flex-wrap justify-between gap-3 items-center"><div><div class="text-xs font-extrabold text-violet-700">لعبة اختيار المفهوم الصحيح</div><h2 class="text-2xl font-extrabold text-violet-950 mt-2">${escapeHtml(plan.title || "لعبة الدرس")}</h2></div><div class="rounded-full bg-white px-4 py-2 text-xs font-bold text-violet-700">النقاط: ${state.gameAnswered ? 1 : 0}</div></div>${current ? `<div class="rounded-2xl bg-white p-6 mt-7 shadow-sm"><p class="text-sm font-bold text-slate-600">اختر المحور الذي تريد مراجعته:</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">${elements.map((el, i) => `<button type="button" onclick="startConceptGame(${i})" class="text-right rounded-xl border ${i === state.gameIndex && state.gameAnswered ? "border-violet-500 bg-violet-100" : "border-slate-200 bg-slate-50"} p-4 hover:border-violet-400"><span class="text-xs text-violet-700 font-bold">محور ${i + 1}</span><span class="block font-extrabold text-slate-900 mt-1">${escapeHtml(el.title)}</span></button>`).join("")}</div><div class="mt-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 leading-7">${state.gameAnswered ? `مراجعة: ${escapeHtml(current.summary || "أحسنت، راجع هذا المفهوم وناقشه مع زملائك.")}` : "اختر أحد المفاهيم لبدء النشاط التفاعلي."}</div></div>` : `<p class="mt-6 text-slate-600">أضف مفاهيم للدرس أولاً لتبدأ اللعبة.</p>`}</div>`;
+    }
+
+    function switchShowcaseTab(tab) {
+      state.activeTab = tab;
+      renderActiveShowcaseTab();
+    }
+
+    function renderActiveShowcaseTab() {
+      const target = document.getElementById("showcaseContentArea");
+      if (!target) return;
+      const plan = state.currentPlan || buildPlanFromInputs(true);
+      state.currentPlan = plan;
+      const renderers = { smartboard: renderSmartboardHtml, mindmap: renderMindmapHtml, slides: renderSlidesHtml, video: renderVideoSummaryHtml, games: renderGamesHtml };
+      target.innerHTML = (renderers[state.activeTab] || renderSmartboardHtml)(plan);
+      document.querySelectorAll(".showcase-tab-btn").forEach((button) => {
+        const active = button.id === `tabBtn-${state.activeTab}`;
+        button.className = `showcase-tab-btn rounded-xl text-xs sm:text-sm px-4 py-2.5 transition ${active ? "bg-indigo-600 text-white font-extrabold" : "bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold"}`;
+      });
+    }
+
     function handleDragOver(event) {
       event.preventDefault();
       event.stopPropagation();
